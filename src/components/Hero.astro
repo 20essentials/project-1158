@@ -10,12 +10,11 @@
 
 <script>
   import { createNoise2D } from 'simplex-noise';
-
   const canvas = document.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   const noise2d = createNoise2D();
 
-  let width, height;
+  let width: number, height: number;
   function resize() {
     width = canvas.width = window.innerWidth;
     height = canvas.height = window.innerHeight;
