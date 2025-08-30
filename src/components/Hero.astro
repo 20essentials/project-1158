@@ -1,0 +1,75 @@
+<canvas></canvas>
+
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #010014;
+  }
+</style>
+
+<script>
+  import { createNoise2D } from 'simplex-noise';
+
+  const canvas = document.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const noise2d = createNoise2D();
+
+  let width, height;
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Crear partículas suaves
+  const numParticles = 400;
+  const particles = Array.from({ length: numParticles }, () => ({
+    x: Math.random() * width,
+    y: Math.random() * height,
+    hue: Math.random() * 360,
+    size: Math.random() * 3 + 1,
+    offset: Math.random() * 9999
+  }));
+
+  let tick = 0;
+
+  function animate() {
+    tick += 0.002;
+
+    // Fondo translúcido suave
+    ctx.fillStyle = 'rgba(0,0,0)';
+    ctx.fillRect(0, 0, width, height);
+
+    for (let p of particles) {
+      // Movimiento fluido con ruido simplex
+      const angle =
+        noise2d(p.x * 0.001 + tick, p.y * 0.001 + p.offset) * Math.PI * 2;
+      const speed = 0.6;
+      p.x += Math.cos(angle) * speed;
+      p.y += Math.sin(angle) * speed;
+
+      // Reaparecer en bordes
+      if (p.x < 0) p.x = width;
+      if (p.x > width) p.x = 0;
+      if (p.y < 0) p.y = height;
+      if (p.y > height) p.y = 0;
+
+      // Color dinámico tipo aurora
+      const hue = (p.hue + tick * 200) % 360;
+      ctx.fillStyle = `hsla(${hue}, 80%, 60%, 0.7)`;
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = ctx.fillStyle;
+
+      // Dibujar partículas con rastro
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+</script>
